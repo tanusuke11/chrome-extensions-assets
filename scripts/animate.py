@@ -14,10 +14,10 @@ SAMPLES = 3
 
 
 def heart(time):
-    """左右に揺れながら、強く 1 回、弱く 1 回脈打つ"""
+    """左右に少しだけ揺れながら、強く 1 回、弱く 1 回脈打つ"""
     # 傾いたままふくらむと画像からはみ出すため、まっすぐになる瞬間（.25 と .75）に打つ
     beat = sum(power * math.exp(-((time - at) / .09) ** 2) for at, power in ((.25, 11), (.75, 7)))
-    return 84 + beat, 12 * math.cos(2 * math.pi * time)
+    return 84 + beat, 4 * math.cos(2 * math.pi * time)
 
 
 # (時点, 絵柄の長辺, 角度)
@@ -25,7 +25,7 @@ THUMB_KEYS = [(0, 82, 0), (.2, 76, 10), (.4, 92, -14), (.55, 84, -5), (.7, 87, -
 
 
 # 傾けたところで少し止める
-QUESTION_KEYS = [(0, 84, 16), (.2, 84, 16), (.35, 92, 0), (.5, 84, -16), (.7, 84, -16), (.85, 92, 0), (1, 84, 16)]
+QUESTION_KEYS = [(0, 84, 5), (.2, 84, 5), (.35, 92, 0), (.5, 84, -5), (.7, 84, -5), (.85, 92, 0), (1, 84, 5)]
 
 
 def interpolate(keys, time):
@@ -42,7 +42,7 @@ def thumb(time):
 
 
 def question(time):
-    """首をかしげるように、左右に傾く"""
+    """首をかしげるように、左右に少しだけ傾く"""
     return interpolate(QUESTION_KEYS, time)
 
 
