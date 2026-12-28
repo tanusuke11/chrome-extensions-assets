@@ -237,6 +237,7 @@ def main(src,dst):
     os.makedirs(dst,exist_ok=True); A=B=0
     for p in sorted(glob.glob(src+'/*')):
         n=os.path.basename(p); q=os.path.join(dst,n); clean=lambda P:[c if c[3] else (0,0,0,0) for c in P]
+        if n.endswith('.png') and b'acTL' in open(p,'rb').read(64): open(q,'wb').write(open(p,'rb').read()); print(f'-- {n:16} 動く PNG のため、そのまま写す'); continue
         if n.endswith('.png'):
             w,h,px=png_read(p)
             if n in FIT: w,h,px=fit(w,h,px); px,e=palette(px); print(f'   {n}: パレット化による色の差は最大 {e:.1f}/255')
@@ -249,4 +250,4 @@ def main(src,dst):
         A+=a; B+=b; print(f"{'OK' if ok else 'NG'} {n:16} {a:6} -> {b:6} ({(b-a)/a*100:+.0f}%) {info}{' 大きさ調整' if n in FIT else ''}",flush=True)
         if not ok: raise SystemExit('画素が一致しません')
     print('合計',A,'->',B)
-main(*sys.argv[1:3])
+if __name__=='__main__': main(*sys.argv[1:3])

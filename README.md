@@ -50,9 +50,16 @@ https://raw.githubusercontent.com/tanusuke11/chrome-extensions-assets/v1/ovice-h
 |---|---|---|
 | PNG | 128 x 128 px, transparent background | Longest side 120 px, centered |
 | GIF | 96 x 96 px | Fills most of the canvas |
+| Animated PNG | 96 x 96 px, transparent background | Use instead of GIF when edges are blurred or semi-transparent |
 
 `scripts/imgopt.py` losslessly compresses PNG and GIF files and verifies that every pixel is unchanged. It requires only Python 3. PNG files listed in `FIT` in the script are also resized to match the specification above, so their pixels do change.
 
 ```bash
 python3 scripts/imgopt.py <input-dir> <output-dir>
+```
+
+`scripts/gif_to_apng.py` converts a GIF with a white background to an animated PNG with a transparent background.
+
+```bash
+python3 scripts/gif_to_apng.py <input.gif> <output.png>
 ```
