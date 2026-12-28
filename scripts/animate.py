@@ -21,11 +21,13 @@ def heart(time):
 
 
 # (時点, 絵柄の長辺, 角度)
-THUMB_KEYS = [(0, 82, 0), (.2, 76, 10), (.4, 92, -14), (.55, 84, -5), (.7, 87, -9), (1, 82, 0)]
-
+THUMB_KEYS = [(0, 86, 0), (.2, 80, 10), (.4, 93, -14), (.55, 88, -5), (.7, 91, -9), (1, 86, 0)]
 
 # 傾けたところで少し止める
 QUESTION_KEYS = [(0, 84, 5), (.2, 84, 5), (.35, 92, 0), (.5, 84, -5), (.7, 84, -5), (.85, 92, 0), (1, 84, 5)]
+
+# 2 回たたいて少し休む
+CLAP_KEYS = [(0, 84, 0), (.1, 79, 3), (.2, 91, 0), (.35, 80, 3), (.45, 91, 0), (.65, 84, 0), (1, 84, 0)]
 
 
 def interpolate(keys, time):
@@ -46,8 +48,18 @@ def question(time):
     return interpolate(QUESTION_KEYS, time)
 
 
+def wave(time):
+    """軽く手を振る"""
+    return 88, 7 * math.sin(2 * math.pi * time)
+
+
+def clap(time):
+    """手をたたくように、2 回弾む"""
+    return interpolate(CLAP_KEYS, time)
+
+
 # 動きの名前と、その時点（0〜1）の絵柄の長辺・角度（度。正は時計回り）を返す関数
-MOTIONS = {'heart': heart, 'thumb': thumb, 'question': question}
+MOTIONS = {'heart': heart, 'thumb': thumb, 'question': question, 'wave': wave, 'clap': clap}
 
 
 def draw(width, height, source, box, content, angle):
