@@ -1,35 +1,58 @@
 # chrome-extensions-assets
 
-Chrome 拡張機能が外部から読み込む画像を置く、公開リポジトリです。
+Public static assets loaded at runtime by Chrome extensions.
 
-## URL
+## Structure
 
-公開中の拡張機能からは、必ずタグで固定した URL を使います。
+Each extension has its own top-level directory, with assets grouped by purpose.
+
+```
+<extension>/<category>/<file>
+```
+
+| Directory | Contents |
+|---|---|
+| `ovice-helper/reactions/` | Reaction images for ovice Helper |
+
+## Usage
+
+Always reference assets through a tag, never through a branch, so that a published extension keeps loading the same files.
+
+```
+https://raw.githubusercontent.com/tanusuke11/chrome-extensions-assets/<tag>/<extension>/<category>/<file>
+```
+
+Example:
 
 ```
 https://raw.githubusercontent.com/tanusuke11/chrome-extensions-assets/v1/ovice-helper/reactions/clap.png
 ```
 
-## 守ること
+## Versioning
 
-- 公開済みのタグ（`v1` など）は動かさない、消さない。画像を変えるときは新しいタグを作る。
-- リポジトリの名前の変更、非公開化、削除をしない。
-- 公開してよい画像だけを置く。
+- Tags (`v1`, `v2`, ...) cover the whole repository.
+- Published tags are immutable. Never move or delete them.
+- To add or change assets, commit to `main` and create a new tag.
 
-## リアクション画像の規格
+## Rules
 
-| 形式 | キャンバス | 絵柄 |
+- Do not rename, delete, or make this repository private. Published extensions depend on its URLs.
+- Only add assets that may be made public.
+- Bundle assets with the extension itself unless they need to be loaded from an external URL.
+- Use lowercase letters, digits, and hyphens in file names.
+- Compress images losslessly before committing.
+
+## Asset specifications
+
+### ovice-helper/reactions
+
+| Format | Canvas | Artwork |
 |---|---|---|
-| PNG | 128×128、背景は透明 | 長い辺を 120px にして中央に置く |
-| GIF | 96×96 | ほぼ全面 |
+| PNG | 128 x 128 px, transparent background | Longest side 120 px, centered |
+| GIF | 96 x 96 px | Fills most of the canvas |
 
-ファイル名は小文字の英数字とハイフンだけにします。
-
-## 圧縮
-
-Python 3 の標準機能だけで動きます。圧縮は画素を変えない方式で、変換後に一致を確認します。
-スクリプト内の `FIT` に書いた PNG だけは、絵柄の大きさも規格に合わせます。
+`scripts/imgopt.py` losslessly compresses PNG and GIF files and verifies that every pixel is unchanged. It requires only Python 3. PNG files listed in `FIT` in the script are also resized to match the specification above, so their pixels do change.
 
 ```bash
-python3 scripts/imgopt.py <入力フォルダ> <出力フォルダ>
+python3 scripts/imgopt.py <input-dir> <output-dir>
 ```
