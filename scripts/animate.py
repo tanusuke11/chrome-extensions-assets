@@ -1,0 +1,83 @@
+"""透明背景の PNG に動きを付けて、動く PNG（APNG）にする（標準ライブラリのみ）
+使い方: python3 scripts/animate.py <動き> <入力.png> <出力.png>
+動きは MOTIONS から選ぶ"""
+import math
+import sys
+
+from apng import write_apng
+from imgopt import bbox, png_read
+
+SIZE = 96
+FRAMES = 20
+DELAY = 5  # 1 コマの表示時間（1/100 秒）
+SAMPLES = 3
+
+
+def heart(time):
+    """左右に揺れながら、強く 1 回、弱く 1 回脈打つ"""
+    # 傾いたままふくらむと画像からはみ出すため、まっすぐになる瞬間（.25 と .75）に打つ
+    beat = sum(power * math.exp(-((time - at) / .09) ** 2) for at, power in ((.25, 11), (.75, 7)))
+    return 84 + beat, 12 * math.cos(2 * math.pi * time)
+
+
+# (時点, 絵柄の長辺, 角度)
+THUMB_KEYS = [(0, 82, 0), (.2, 76, 10), (.4, 92, -14), (.55, 84, -5), (.7, 87, -9), (1, 82, 0)]
+
+
+def thumb(time):
+    """少し引いてから、勢いよく前に出す"""
+    for (t0, *start), (t1, *end) in zip(THUMB_KEYS, THUMB_KEYS[1:]):
+        if t0 <= time <= t1:
+            ratio = (time - t0) / (t1 - t0)
+            ease = ratio * ratio * (3 - 2 * ratio)
+            return tuple(a + (b - a) * ease for a, b in zip(start, end))
+
+
+# 動きの名前と、その時点（0〜1）の絵柄の長辺・角度（度。正は時計回り）を返す関数
+MOTIONS = {'heart': heart, 'thumb': thumb}
+
+
+def draw(width, height, source, box, content, angle):
+    """絵柄を中央に置き、長辺を content にして傾ける。source は透明度を掛けた色"""
+    x0, y0, x1, y1 = box
+    scale = max(x1 - x0, y1 - y0) / content
+    radians = math.radians(angle)
+    cos, sin = math.cos(radians) * scale, math.sin(radians) * scale
+    center_x, center_y = (x0 + x1) / 2 - .5, (y0 + y1) / 2 - .5
+    offsets = [(i + .5) / SAMPLES - SIZE / 2 for i in range(SAMPLES)]
+    out = []
+    for py in range(SIZE):
+        for px in range(SIZE):
+            total = [0, 0, 0, 0]
+            for oy in offsets:
+                for ox in offsets:
+                    dx, dy = px + ox, py + oy
+                    x, y = center_x + dx * cos + dy * sin, center_y - dx * sin + dy * cos
+                    left, top = math.floor(x), math.floor(y)
+                    fx, fy = x - left, y - top
+                    for sx, sy, w in ((left, top, (1 - fx) * (1 - fy)), (left + 1, top, fx * (1 - fy)), (left, top + 1, (1 - fx) * fy), (left + 1, top + 1, fx * fy)):
+                        if w and 0 <= sx < width and 0 <= sy < height:
+                            pixel = source[sy * width + sx]
+                            if pixel[3]:
+                                for c in range(4):
+                                    total[c] += pixel[c] * w
+            r, g, b, a = (v / SAMPLES ** 2 for v in total)
+            alpha = round(a)
+            out.append((*(min(255, round(v / a)) for v in (r, g, b)), alpha) if alpha else (0, 0, 0, 0))
+    return out
+
+
+def convert(motion, source, destination):
+    width, height, pixels = png_read(source)
+    premultiplied = [(r * a, g * a, b * a, a) for r, g, b, a in pixels]
+    box = bbox(width, height, pixels)
+    frames = [(DELAY, draw(width, height, premultiplied, box, *MOTIONS[motion](i / FRAMES))) for i in range(FRAMES)]
+    write_apng(destination, SIZE, SIZE, frames)
+    for i, (_, frame) in enumerate(frames):
+        edge = [frame[y * SIZE + x][3] for y in range(SIZE) for x in range(SIZE) if x in (0, SIZE - 1) or y in (0, SIZE - 1)]
+        if max(edge) > 128:
+            print(f'コマ {i}: 絵柄が画像の端にかかっています（{max(edge)}）')
+
+
+if __name__ == '__main__':
+    convert(*sys.argv[1:4])

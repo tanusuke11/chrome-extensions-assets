@@ -64,8 +64,8 @@ python3 scripts/imgopt.py <input-dir> <output-dir>
 python3 scripts/gif_to_apng.py <input.gif> <output.png>
 ```
 
-`scripts/heartbeat.py` turns a transparent PNG into an animated PNG that beats like a heart.
+`scripts/animate.py` turns a transparent PNG into an animated PNG. `<motion>` is `heart` (sways and beats) or `thumb` (pulls back, then thrusts forward).
 
 ```bash
-python3 scripts/heartbeat.py <input.png> <output.png>
+python3 scripts/animate.py <motion> <input.png> <output.png>
 ```
