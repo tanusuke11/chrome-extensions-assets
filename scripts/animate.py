@@ -8,8 +8,6 @@ from apng import write_apng
 from imgopt import bbox, png_read
 
 SIZE = 96
-FRAMES = 20
-DELAY = 5  # 1 コマの表示時間（1/100 秒）
 SAMPLES = 3
 
 
@@ -22,9 +20,6 @@ def heart(time):
 
 # (時点, 絵柄の長辺, 角度)
 THUMB_KEYS = [(0, 86, 0), (.2, 80, 10), (.4, 93, -14), (.55, 88, -5), (.7, 91, -9), (1, 86, 0)]
-
-# 傾けたところで少し止める
-QUESTION_KEYS = [(0, 84, 5), (.2, 84, 5), (.35, 92, 0), (.5, 84, -5), (.7, 84, -5), (.85, 92, 0), (1, 84, 5)]
 
 # 2 回たたいて少し休む
 CLAP_KEYS = [(0, 84, 0), (.1, 79, 3), (.2, 91, 0), (.35, 80, 3), (.45, 91, 0), (.65, 84, 0), (1, 84, 0)]
@@ -45,7 +40,7 @@ def thumb(time):
 
 def question(time):
     """首をかしげるように、左右に少しだけ傾く"""
-    return interpolate(QUESTION_KEYS, time)
+    return 88, 5 * math.cos(2 * math.pi * time)
 
 
 def wave(time):
@@ -58,8 +53,14 @@ def clap(time):
     return interpolate(CLAP_KEYS, time)
 
 
-# 動きの名前と、その時点（0〜1）の絵柄の長辺・角度（度。正は時計回り）を返す関数
-MOTIONS = {'heart': heart, 'thumb': thumb, 'question': question, 'wave': wave, 'clap': clap}
+# 動きの名前: (その時点（0〜1）の絵柄の長辺・角度（度。正は時計回り）を返す関数, コマ数, 1 コマの表示時間（1/100 秒）)
+MOTIONS = {
+    'heart': (heart, 24, 6),
+    'thumb': (thumb, 24, 6),
+    'question': (question, 24, 6),
+    'wave': (wave, 20, 5),
+    'clap': (clap, 20, 5),
+}
 
 
 def draw(width, height, source, box, content, angle):
@@ -96,7 +97,8 @@ def convert(motion, source, destination):
     width, height, pixels = png_read(source)
     premultiplied = [(r * a, g * a, b * a, a) for r, g, b, a in pixels]
     box = bbox(width, height, pixels)
-    frames = [(DELAY, draw(width, height, premultiplied, box, *MOTIONS[motion](i / FRAMES))) for i in range(FRAMES)]
+    pose, count, delay = MOTIONS[motion]
+    frames = [(delay, draw(width, height, premultiplied, box, *pose(i / count))) for i in range(count)]
     write_apng(destination, SIZE, SIZE, frames)
     for i, (_, frame) in enumerate(frames):
         edge = [frame[y * SIZE + x][3] for y in range(SIZE) for x in range(SIZE) if x in (0, SIZE - 1) or y in (0, SIZE - 1)]
