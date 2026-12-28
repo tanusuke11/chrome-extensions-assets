@@ -24,6 +24,9 @@ THUMB_KEYS = [(0, 86, 0), (.2, 80, 10), (.4, 93, -14), (.55, 88, -5), (.7, 91, -
 # 2 回たたいて少し休む
 CLAP_KEYS = [(0, 84, 0), (.1, 79, 3), (.2, 91, 0), (.35, 80, 3), (.45, 91, 0), (.65, 84, 0), (1, 84, 0)]
 
+# 縮んでからはじけ、小さく揺れて戻る
+POP_KEYS = [(0, 86, 0), (.2, 78, -6), (.35, 90, 2), (.5, 85, -3), (.65, 88, 2), (.8, 86, 0), (1, 86, 0)]
+
 
 def interpolate(keys, time):
     for (t0, *start), (t1, *end) in zip(keys, keys[1:]):
@@ -53,13 +56,19 @@ def clap(time):
     return interpolate(CLAP_KEYS, time)
 
 
+def pop(time):
+    """クラッカーのようにはじける"""
+    return interpolate(POP_KEYS, time)
+
+
 # 動きの名前: (その時点（0〜1）の絵柄の長辺・角度（度。正は時計回り）を返す関数, コマ数, 1 コマの表示時間（1/100 秒）)
 MOTIONS = {
     'heart': (heart, 24, 6),
     'thumb': (thumb, 24, 6),
     'question': (question, 24, 6),
-    'wave': (wave, 20, 5),
+    'wave': (wave, 24, 6),
     'clap': (clap, 20, 5),
+    'pop': (pop, 18, 8),
 }
 
 
@@ -98,7 +107,16 @@ def convert(motion, source, destination):
     premultiplied = [(r * a, g * a, b * a, a) for r, g, b, a in pixels]
     box = bbox(width, height, pixels)
     pose, count, delay = MOTIONS[motion]
-    frames = [(delay, draw(width, height, premultiplied, box, *pose(i / count))) for i in range(count)]
+    frames = []
+    last_pose = None
+    for i in range(count):
+        current = pose(i / count)
+        if current == last_pose:
+            # 止まっている間は、前のコマを長く出して容量を減らす
+            frames[-1] = (frames[-1][0] + delay, frames[-1][1])
+        else:
+            frames.append((delay, draw(width, height, premultiplied, box, *current)))
+        last_pose = current
     write_apng(destination, SIZE, SIZE, frames)
     for i, (_, frame) in enumerate(frames):
         edge = [frame[y * SIZE + x][3] for y in range(SIZE) for x in range(SIZE) if x in (0, SIZE - 1) or y in (0, SIZE - 1)]
