@@ -24,17 +24,30 @@ def heart(time):
 THUMB_KEYS = [(0, 82, 0), (.2, 76, 10), (.4, 92, -14), (.55, 84, -5), (.7, 87, -9), (1, 82, 0)]
 
 
-def thumb(time):
-    """少し引いてから、勢いよく前に出す"""
-    for (t0, *start), (t1, *end) in zip(THUMB_KEYS, THUMB_KEYS[1:]):
+# 傾けたところで少し止める
+QUESTION_KEYS = [(0, 84, 16), (.2, 84, 16), (.35, 92, 0), (.5, 84, -16), (.7, 84, -16), (.85, 92, 0), (1, 84, 16)]
+
+
+def interpolate(keys, time):
+    for (t0, *start), (t1, *end) in zip(keys, keys[1:]):
         if t0 <= time <= t1:
             ratio = (time - t0) / (t1 - t0)
             ease = ratio * ratio * (3 - 2 * ratio)
             return tuple(a + (b - a) * ease for a, b in zip(start, end))
 
 
+def thumb(time):
+    """少し引いてから、勢いよく前に出す"""
+    return interpolate(THUMB_KEYS, time)
+
+
+def question(time):
+    """首をかしげるように、左右に傾く"""
+    return interpolate(QUESTION_KEYS, time)
+
+
 # 動きの名前と、その時点（0〜1）の絵柄の長辺・角度（度。正は時計回り）を返す関数
-MOTIONS = {'heart': heart, 'thumb': thumb}
+MOTIONS = {'heart': heart, 'thumb': thumb, 'question': question}
 
 
 def draw(width, height, source, box, content, angle):

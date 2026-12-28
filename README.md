@@ -64,7 +64,7 @@ python3 scripts/imgopt.py <input-dir> <output-dir>
 python3 scripts/gif_to_apng.py <input.gif> <output.png>
 ```
 
-`scripts/animate.py` turns a transparent PNG into an animated PNG. `<motion>` is `heart` (sways and beats) or `thumb` (pulls back, then thrusts forward).
+`scripts/animate.py` turns a transparent PNG into an animated PNG. `<motion>` is `heart` (sways and beats), `thumb` (pulls back, then thrusts forward), or `question` (tilts from side to side).
 
 ```bash
 python3 scripts/animate.py <motion> <input.png> <output.png>
