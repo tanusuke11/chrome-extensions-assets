@@ -12,7 +12,7 @@ Each extension has its own top-level directory, with assets grouped by purpose.
 
 | Directory | Contents |
 |---|---|
-| `ovice-helper/reactions/` | Reaction images for ovice Helper |
+| `ovice-helper/reactions/` | Reaction images for ovice helper |
 
 ## Usage
 
